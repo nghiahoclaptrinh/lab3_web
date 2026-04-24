@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products Manager – ASP.NET Core + Axios Demo</title>
+  <meta name="description" content="Demo ứng dụng CRUD sử dụng ASP.NET Core Web API và Axios với các phương thức GET, POST, PUT, DELETE">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- Axios CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">🛍️</div>
+    <h1>Products Manager</h1>
+    <span class="subtitle">ASP.NET Core API + Axios Demo</span>
+  </header>
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <div class="status-dot"></div>
+    <span>API Base URL: <strong id="base-url">http://localhost:5555/api/products</strong></span>
+    &nbsp;|&nbsp;
+    <span>Tổng sản phẩm: <strong id="product-count">0</strong></span>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main>
+
+    <!-- LEFT: FORM PANEL -->
+    <div>
+      <div class="card">
+        <div class="card-title" id="form-title">➕ Thêm sản phẩm</div>
+
+        <form id="product-form" novalidate>
+          <div class="form-group">
+            <label for="name">Tên sản phẩm *</label>
+            <input
+              type="text"
+              id="name"
+              placeholder="VD: Laptop Dell XPS 15"
+              required
+              maxlength="200"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="description">Mô tả</label>
+            <textarea
+              id="description"
+              placeholder="Nhập mô tả sản phẩm..."
+              maxlength="500"
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="price">Giá (VNĐ) *</label>
+            <input
+              type="number"
+              id="price"
+              placeholder="VD: 35000000"
+              min="0"
+              step="1000"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="stock">Tồn kho *</label>
+            <input
+              type="number"
+              id="stock"
+              placeholder="VD: 10"
+              min="0"
+              required
+            >
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" class="btn-primary" id="btn-save">➕ Thêm sản phẩm</button>
+            <button type="button" class="btn-secondary" id="btn-get">🔄 Tải danh sách</button>
+            <button type="button" class="btn-warning" id="btn-clear">🧹 Xóa form</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- API LOG PANEL -->
+      <div class="card" style="margin-top:1rem;">
+        <div class="card-title">📡 Request Log (Axios)</div>
+        <div class="log-panel">
+          <div id="log-entries"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: TABLE PANEL -->
+    <div>
+      <div class="card">
+        <div class="card-title">📦 Danh sách sản phẩm</div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Tên sản phẩm</th>
+                <th>Mô tả</th>
+                <th>Giá</th>
+                <th>Tồn kho</th>
+                <th>Ngày tạo</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="products-tbody">
+              <tr>
+                <td colspan="7">
+                  <div class="empty-state">
+                    <div class="icon">⏳</div>
+                    <div>Đang tải dữ liệu...</div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- API REFERENCE CARD -->
+      <div class="card" style="margin-top:1rem;">
+        <div class="card-title">🔗 API Endpoints Reference</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Endpoint</th>
+              <th>Chức năng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="log-method GET">GET</span></td>
+              <td style="font-family:monospace;font-size:0.8rem;">/api/products</td>
+              <td>Lấy tất cả sản phẩm</td>
+            </tr>
+            <tr>
+              <td><span class="log-method GET">GET</span></td>
+              <td style="font-family:monospace;font-size:0.8rem;">/api/products/{id}</td>
+              <td>Lấy sản phẩm theo ID</td>
+            </tr>
+            <tr>
+              <td><span class="log-method POST">POST</span></td>
+              <td style="font-family:monospace;font-size:0.8rem;">/api/products</td>
+              <td>Tạo sản phẩm mới</td>
+            </tr>
+            <tr>
+              <td><span class="log-method PUT">PUT</span></td>
+              <td style="font-family:monospace;font-size:0.8rem;">/api/products/{id}</td>
+              <td>Cập nhật sản phẩm</td>
+            </tr>
+            <tr>
+              <td><span class="log-method DELETE">DELETE</span></td>
+              <td style="font-family:monospace;font-size:0.8rem;">/api/products/{id}</td>
+              <td>Xóa sản phẩm</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
